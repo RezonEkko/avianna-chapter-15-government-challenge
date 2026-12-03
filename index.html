@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 15 — Government Study Challenge</title>
+<style>
+:root{--bg:#101827;--panel:#19263a;--panel2:#22334d;--text:#f4f7fb;--muted:#b7c4d6;--accent:#8ee3cf;--accent2:#ffd166;--bad:#ff8d8d;--good:#8ee3a8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#263c58,#101827 55%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;padding:22px}
+main{max-width:850px;margin:auto}.top{text-align:center;padding:18px 8px 22px}.eyebrow{color:var(--accent);font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:.78rem}
+h1{font-size:clamp(2rem,6vw,3.3rem);margin:8px 0}.sub{color:var(--muted);margin:0 auto;max-width:620px}
+.panel{background:rgba(25,38,58,.96);border:1px solid #344963;border-radius:22px;padding:clamp(18px,4vw,30px);box-shadow:0 18px 50px #0005}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}.stats{display:flex;gap:9px;flex-wrap:wrap}
+.pill{background:var(--panel2);padding:8px 12px;border-radius:999px;color:var(--muted);font-size:.9rem}
+.progress{height:9px;background:#34445b;border-radius:20px;overflow:hidden;margin:18px 0 24px}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),#7cb8ff);transition:width .25s}
+.question{font-size:1.35rem;line-height:1.4;font-weight:750;margin:8px 0 20px}
+.answers{display:grid;gap:10px}.answer{width:100%;text-align:left;background:#243650;color:var(--text);border:1px solid #405673;padding:14px 16px;border-radius:14px;font-size:1rem;cursor:pointer;transition:.15s}
+.answer:hover:not(:disabled){border-color:var(--accent);transform:translateY(-1px)}.answer:disabled{cursor:default;opacity:1}
+.answer.correct{border-color:var(--good);background:#1e493d}.answer.wrong{border-color:var(--bad);background:#512d3a}
+.feedback{min-height:58px;margin:16px 0 8px;color:var(--muted);line-height:1.45}.feedback strong{color:var(--text)}
+button,.select{border:0;border-radius:12px;padding:12px 17px;font-weight:750;font-size:.95rem;cursor:pointer}
+.primary{background:var(--accent);color:#102a2b}.secondary{background:#31445f;color:var(--text)}button:disabled{opacity:.45;cursor:not-allowed}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.hidden{display:none!important}
+select{background:#263a55;color:var(--text);border:1px solid #48617e;padding:11px;border-radius:10px}
+.startgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:22px 0}
+.option{background:#22334d;padding:15px;border-radius:14px}.option label{display:block;color:var(--muted);font-size:.88rem;margin-bottom:8px}
+.small{font-size:.88rem;color:var(--muted)}.result{text-align:center}.score{font-size:3.8rem;font-weight:900;color:var(--accent);margin:8px}
+.review{margin-top:18px;text-align:left}.review details{background:#22334d;padding:12px 14px;border-radius:12px;margin:8px 0}.review summary{cursor:pointer;font-weight:700}.review p{color:var(--muted);margin-bottom:0}
+footer{text-align:center;color:#8fa1b8;font-size:.8rem;padding:20px}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+<div class="eyebrow">American Government · 4th Edition</div>
+<h1>Chapter 15 Study Challenge</h1>
+<p class="sub">Civil Liberties, Civil Rights, and Civil Responsibilities. Practice, earn points, and see what you need to review.</p>
+</header>
+<section class="panel" id="setup">
+<h2>Choose your practice round</h2>
+<p class="small">Questions are shuffled each time. Your answer feedback is based on the Chapter 15 slides.</p>
+<div class="startgrid">
+<div class="option"><label for="count">Number of questions</label><select id="count"><option value="10">10 questions</option><option value="20">20 questions</option><option value="30">30 questions</option><option value="all" selected>All questions</option></select></div>
+<div class="option"><label for="section">Topic</label><select id="section"><option value="all">All Chapter 15</option><option value="15.1">15.1 — First Amendment</option><option value="15.2">15.2 — Other Liberties</option><option value="15.3">15.3 — Civil Rights</option><option value="15.4">15.4 — Responsibilities</option><option value="terms">Vocabulary & Cases</option></select></div>
+<div class="option"><label for="mode">Question style</label><select id="mode"><option value="mixed">Mixed: multiple choice + true/false</option><option value="mc">Multiple choice only</option><option value="tf">True or false only</option></select></div>
+</div>
+<button class="primary" id="start">Start studying →</button>
+</section>
+<section class="panel hidden" id="quiz">
+<div class="row"><div class="stats"><span class="pill" id="counter">Question 1</span><span class="pill" id="topic">Topic</span></div><div class="stats"><span class="pill" id="points">0 points</span><span class="pill" id="streak">0 streak</span></div></div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div class="question" id="question"></div>
+<div class="answers" id="answers"></div>
+<div class="feedback" id="feedback" aria-live="polite"></div>
+<div class="controls"><button class="primary" id="next" disabled>Next question →</button><button class="secondary" id="quit">End round</button></div>
+</section>
+<section class="panel hidden result" id="result">
+<div class="eyebrow">Round complete</div><h2 id="resultTitle">Nice work!</h2><div class="score" id="score">0%</div><p id="resultText" class="sub"></p>
+<div class="controls" style="justify-content:center"><button class="primary" id="again">Play another round</button><button class="secondary" id="reviewBtn">Review answers</button></div>
+<div class="review hidden" id="review"></div>
+</section>
+<footer>Tip: Say why each answer is correct before moving on. That helps the information stick.</footer>
+</main>
+<script>
+const bank = [
+["15.1","What are civil liberties?","Individual freedoms protected from arbitrary government intrusion",["Individual freedoms protected from arbitrary government intrusion","Rights to receive equal pay","Rules that citizens must follow","Powers held only by state governments"],0,"Civil liberties are freedoms that must be protected from government."],
+["15.1","What do civil rights mainly concern?","Freedom from unequal treatment",["Freedom from all laws","Freedom from unequal treatment","The right to avoid responsibilities","The power to create laws"],1,"Civil rights concern protection from unequal treatment."],
+["15.1","Which First Amendment clause prevents the government from establishing an official religion?","Establishment clause",["Free-exercise clause","Due-process clause","Establishment clause","Commerce clause"],2,"The establishment clause prevents the government from establishing an official national religion."],
+["15.1","Which clause protects the freedom to choose religious beliefs and act on them?","Free-exercise clause",["Free-exercise clause","Establishment clause","Equal-protection clause","Petition clause"],0,"The free-exercise clause protects religious belief and practice within broad, reasonable boundaries."],
+["15.1","What did Engel v. Vitale (1962) forbid?","Government-authorized prayers in public schools",["All private religious practices","Government-authorized prayers in public schools","Students praying privately","Religious organizations meeting"],1,"The case struck down teacher-led prayers in public schools."],
+["15.1","What does the Lemon test examine?","Whether state laws affecting religion meet three requirements",["Whether a law raises taxes","Whether a state law affecting religion meets three requirements","Whether a person can vote","Whether speech is commercial"],1,"The slide lists secular purpose, no advancing or inhibiting religion, and no excessive entanglement."],
+["15.1","In Burwell v. Hobby Lobby Stores (2014), what did the Court rule?","Government should avoid forcing business owners to violate religious beliefs",["Businesses can ignore every law","Government should avoid forcing business owners to violate religious beliefs","Religious beliefs cannot be considered","All businesses must provide identical plans"],1,"The Court said government should find ways to meet health-care goals without violating owners' religious beliefs."],
+["15.1","What is sedition?","Speech aimed at overthrowing the government",["A written insult","Speech aimed at overthrowing the government","A peaceful demonstration","A government search"],1,"The slides define sedition as speech aimed at overthrowing government and endangering national security."],
+["15.1","What is defamation?","False or malicious words that damage a person's reputation",["A peaceful protest","False or malicious words that damage a person's reputation","A religious practice","A type of voting requirement"],1,"Defamation can be spoken or written."],
+["15.1","What is slander?","A false oral communication that injures reputation",["A false oral communication that injures reputation","A false published statement","A government restriction before publication","A symbolic action"],0,"Slander is spoken; libel is written or published."],
+["15.1","What is libel?","A false published statement that injures reputation",["A false oral communication","A false published statement that injures reputation","A peaceful assembly","A court order"],1,"Libel is a false published statement that harms someone's reputation."],
+["15.1","What is prior restraint?","Government suppression of a story before publication",["Punishment after a trial","Government suppression of a story before publication","A voter registration rule","A public demonstration permit"],1,"The slides say government generally may not suppress a news story before publication."],
+["15.1","Which case ruled that the government could not exert prior restraint?","New York Times Co. v. United States",["Brown v. Board of Education","Mapp v. Ohio","New York Times Co. v. United States","Miranda v. Arizona"],2,"This case dealt with government attempts to stop publication."],
+["15.1","What is symbolic speech?","Expressing ideas through actions or symbols instead of words",["Speaking only in public","Expressing ideas through actions or symbols instead of words","Publishing false information","Speech aimed at overthrowing government"],1,"The slides use flag burning as an example."],
+["15.1","What did Texas v. Johnson (1989) protect?","Flag burning as symbolic speech",["Flag burning as symbolic speech","All property destruction","Prior restraint","Mandatory school prayer"],0,"The Court ruled that flag burning was a form of symbolic speech."],
+["15.1","What do time-place-manner laws regulate?","Where and when demonstrations may occur",["Which opinions people may hold","Where and when demonstrations may occur","Who may practice religion","Which newspapers may publish"],1,"Local governments may restrict demonstrations to particular areas and times."],
+["15.1","Freedom of assembly protects peaceful demonstrations, but does not extend to rioting or destruction of property.","True",["True","False"],0,"The slides distinguish peaceful demonstrations from rioting, property destruction, and obstruction."],
+["15.1","Commercial speech always receives exactly the same protection as other forms of speech.","False",["True","False"],1,"The slides state commercial speech typically does not receive the same protection."],
+["15.2","What is incorporation?","Applying the Bill of Rights to state and local governments",["Removing the Bill of Rights","Applying the Bill of Rights to state and local governments","Adding new voting districts","Allowing states to establish religions"],1,"The Fourteenth Amendment's due process clause was used to apply Bill of Rights protections to states."],
+["15.2","Which amendment protects against unreasonable searches and seizures?","Fourth Amendment",["Second Amendment","Third Amendment","Fourth Amendment","Eighth Amendment"],2,"The Fourth Amendment requires probable cause for a search."],
+["15.2","What is probable cause?","Reasonable evidence that a crime has been committed",["A judge's personal opinion","Reasonable evidence that a crime has been committed","A guaranteed conviction","A type of punishment"],1,"The vocabulary section defines probable cause as reasonable evidence a crime has been committed."],
+["15.2","What did Mapp v. Ohio (1961) establish?","The exclusionary rule",["The exclusionary rule","The Lemon test","The right to vote at 18","The right to privacy in abortion"],0,"Illegally obtained evidence is inadmissible in court."],
+["15.2","What does the exclusionary rule mean?","Illegally obtained evidence cannot be used in court",["Evidence must always be public","Illegally obtained evidence cannot be used in court","A person must testify","A trial must be delayed"],1,"This is the definition in the chapter terms."],
+["15.2","What is double jeopardy?","Trying a person twice for the same crime",["Trying a person twice for the same crime","Forcing a person to testify","Taking land for public use","Holding a public demonstration"],0,"The Fifth Amendment protects against being tried twice for the same crime."],
+["15.2","What is self-incrimination?","Giving testimony that could implicate oneself in a criminal case",["Refusing to vote","Giving testimony that could implicate oneself in a criminal case","Taking private property","Appealing a court decision"],1,"The Fifth Amendment protects people from being forced to say things used against them in court."],
+["15.2","What did Miranda v. Arizona (1966) require?","Suspects must be informed of their constitutional rights",["Suspects must be informed of their constitutional rights","All trials must be held privately","All searches require a jury","All speech must be approved"],0,"The case established the requirement for a Miranda warning before questioning."],
+["15.2","What is eminent domain?","Government taking private property for public use while paying the owner",["Government taking private property for public use while paying the owner","A person refusing to testify","A right to privacy","A voting registration rule"],0,"The slides give a road as an example of public use and say the owner must be paid."],
+["15.2","Which amendment promises a speedy and public trial by an impartial jury?","Sixth Amendment",["Fourth Amendment","Fifth Amendment","Sixth Amendment","Seventh Amendment"],2,"The Sixth Amendment also includes being informed of accusations, facing accusers, and having legal defense."],
+["15.2","Which amendment guarantees a jury trial in certain civil cases?","Seventh Amendment",["Fifth Amendment","Sixth Amendment","Seventh Amendment","Eighth Amendment"],2,"The slide says civil cases qualify when the amount in dispute is more than $20."],
+["15.2","Which amendment protects against excessive bail and cruel and unusual punishment?","Eighth Amendment",["First Amendment","Fourth Amendment","Seventh Amendment","Eighth Amendment"],3,"The Eighth Amendment includes protections against excessive bail and cruel and unusual punishments."],
+["15.2","What is a writ of habeas corpus?","A court order requiring authorities to bring an arrested person before a judge",["A law that punishes without trial","A court order requiring authorities to bring an arrested person before a judge","A tax required to vote","A limit on public speech"],1,"The chapter terms describe the order and the requirement to charge or release the person."],
+["15.2","What is an ex post facto law?","A law that criminalizes an action after it was committed",["A law that criminalizes an action after it was committed","A law protecting religious practice","A law requiring voter registration","A law limiting demonstrations"],0,"The terms describe applying criminal punishment to actions that were not criminal when committed."],
+["15.2","The Constitution explicitly states the right to privacy in one specific amendment.","False",["True","False"],1,"The slides say the Constitution does not explicitly state it; the Supreme Court inferred it in some rulings."],
+["15.2","According to the slides, which case extended the right to privacy to abortion?","Roe v. Wade (1973)",["Engel v. Vitale","Roe v. Wade","Mapp v. Ohio","Texas v. Johnson"],1,"This is how the case is described in the Chapter 15 slides."],
+["15.3","What do civil rights protect people from?","Unequal treatment based on certain characteristics",["All government responsibilities","Unequal treatment based on certain characteristics","All criminal trials","All taxes"],1,"The slides define civil rights as protection from unequal treatment."],
+["15.3","What is substantive due process?","The substance of laws must protect basic freedoms",["The steps of a trial only","The substance of laws must protect basic freedoms","A rule about newspaper publication","A voter registration process"],1,"The slides say substantive due process requires laws to protect a person's basic freedoms."],
+["15.3","What is procedural due process?","Laws must be justly administered and enforced",["Laws must be justly administered and enforced","Laws must protect only property owners","The government may skip trials","A rule for religious institutions"],0,"The chapter contrasts fair administration and enforcement with the substance of laws."],
+["15.3","Which amendment gave adult Black men the right to vote?","Fifteenth Amendment",["Fourteenth Amendment","Fifteenth Amendment","Nineteenth Amendment","Twenty-Sixth Amendment"],1,"The slides note that this right was effectively denied in many places after Reconstruction."],
+["15.3","Which amendment ended poll taxes in national elections?","Twenty-Fourth Amendment",["Fifteenth Amendment","Nineteenth Amendment","Twenty-Fourth Amendment","Twenty-Sixth Amendment"],2,"The Twenty-Fourth Amendment ended poll taxes in national elections."],
+["15.3","What was a literacy test used for historically?","To require voters to prove they could read",["To test a person's citizenship knowledge in school","To require voters to prove they could read","To select jurors","To qualify for public office"],1,"The slides identify literacy tests as a method used to deny voting rights."],
+["15.3","What was the purpose of the grandfather clause described in the slides?","To let some voters avoid restrictions while preventing Black voters from voting",["To expand voting to all adults","To let some voters avoid restrictions while preventing Black voters from voting","To lower the voting age","To end segregation in schools"],1,"The clause exempted people whose grandfathers could vote before 1867."],
+["15.3","What did Brown v. Board of Education (1954) do?","Ended segregation in public schools",["Ended segregation in public schools","Created the exclusionary rule","Lowered the voting age","Ended poll taxes"],0,"The case reversed the separate-but-equal approach in public education."],
+["15.3","Which earlier case had supported the separate-but-equal doctrine?","Plessy v. Ferguson",["Brown v. Board of Education","Plessy v. Ferguson","Miranda v. Arizona","New York Times Co. v. Sullivan"],1,"The slides say Brown reversed Plessy in the context of school segregation."],
+["15.3","Which law gave the government broad powers to end segregation and racial discrimination?","Civil Rights Act of 1964",["Voting Rights Act of 1965","Civil Rights Act of 1964","Smith Act","Sherman Act"],1,"The slides describe the Civil Rights Act of 1964 as addressing segregation and racial discrimination."],
+["15.3","Which amendment gave all adult women the right to vote?","Nineteenth Amendment",["Fifteenth Amendment","Nineteenth Amendment","Twenty-Fourth Amendment","Twenty-Sixth Amendment"],1,"The Nineteenth Amendment was adopted in 1920, according to the slides."],
+["15.3","Which amendment lowered the voting age to 18?","Twenty-Sixth Amendment",["Nineteenth Amendment","Twenty-Fourth Amendment","Twenty-Sixth Amendment","Fifteenth Amendment"],2,"The Twenty-Sixth Amendment lowered the required voting age to 18."],
+["15.3","What did the Voting Rights Act of 1965 prohibit?","Poll taxes, literacy tests, and other voting barriers",["All voter registration","Poll taxes, literacy tests, and other voting barriers","Voting by 18-year-olds","Women voting"],1,"The act swept aside measures used to prevent Black citizens from voting."],
+["15.3","What must citizens meet to vote in their precinct?","Their state's residency requirements",["A national property requirement","Their state's residency requirements","A literacy test","A minimum age of 25"],1,"The slides say voters must meet state residency requirements and most states require registration."],
+["15.3","Most states require citizens to meet voter registration requirements.","True",["True","False"],0,"This is stated in the voting requirements slide."],
+["15.4","According to the slides, maintaining liberties and protecting rights also requires what?","Fulfilling responsibilities",["Avoiding civic duties","Fulfilling responsibilities","Giving up all freedoms","Ignoring the law"],1,"The chapter says rights come with responsibilities."],
+["15.4","What can happen when people overemphasize rights?","Responsibilities may be neglected",["Responsibilities may be neglected","All laws disappear","Voting becomes automatic","Government has no role"],0,"The slides warn that an overemphasis on rights can lead to neglect of responsibilities."],
+["15.4","What is the difference between equality of opportunity and equality of condition in the slides?","Opportunity should exist; equality of condition would require impossible government intervention",["They mean exactly the same thing","Opportunity should exist; equality of condition would require impossible government intervention","Both require no government involvement","Condition means everyone has the same job"],1,"This distinction appears in section 15.4."],
+["terms","Which case struck down teacher-led prayers in public schools?","Engel v. Vitale",["Engel v. Vitale","Lemon v. Kurtzman","Mapp v. Ohio","Brown v. Board of Education"],0,"Engel v. Vitale (1962) dealt with government-authorized school prayer."],
+["terms","Which case established the exclusionary rule?","Mapp v. Ohio",["Miranda v. Arizona","Mapp v. Ohio","Texas v. Johnson","Roe v. Wade"],1,"Mapp v. Ohio (1961) held that illegally obtained evidence is inadmissible."],
+["terms","Which case established the clear-and-present-danger test?","Schenck v. United States (1919)",["Schenck v. United States","New York Times Co. v. Sullivan","Masterpiece Cakeshop","Plessy v. Ferguson"],0,"The slides connect Schenck v. United States to the clear-and-present-danger test."],
+["terms","What did the Smith Act (1940) make illegal, according to the slides?","Advocating or teaching the violent overthrow of the government",["Peaceful assembly","Advocating or teaching the violent overthrow of the government","Publishing criticism of officials","Practicing religion"],1,"The Smith Act addressed advocacy and teaching of violent overthrow and related conspiracy."],
+["terms","Which case ruled that attacks on public officials can be protected even if inaccurate, unless made with reckless disregard for truth?","New York Times Co. v. Sullivan",["New York Times Co. v. Sullivan","New York Times Co. v. United States","Engel v. Vitale","Brown v. Board of Education"],0,"This case addressed defamation claims involving public officials."],
+["terms","Which amendment prohibits forced quartering of troops in private homes during peacetime?","Third Amendment",["Second Amendment","Third Amendment","Fourth Amendment","Fifth Amendment"],1,"The Third Amendment addresses quartering troops."],
+["terms","Which amendment reflects an underlying right of self-defense in the slides?","Second Amendment",["First Amendment","Second Amendment","Third Amendment","Fourth Amendment"],1,"The slides connect the Second Amendment with self-defense and note limited state regulation."],
+["terms","What is capital punishment?","The death penalty",["A fine","The death penalty","A voting restriction","A civil lawsuit"],1,"The vocabulary list defines capital punishment as the death penalty."],
+["terms","What are bills of attainder?","Bills permitting punishment without a trial",["Bills permitting punishment without a trial","Bills that create new voting districts","Bills protecting religious freedom","Bills requiring public trials"],0,"The chapter terms define bills of attainder as punishment without a trial."],
+["terms","What did the Nineteenth Amendment do?","Gave adult women the right to vote",["Gave adult women the right to vote","Ended poll taxes","Lowered voting age to 18","Ended school segregation"],0,"The slide identifies the year as 1920."],
+["terms","What did Masterpiece Cakeshop v. Colorado Civil Rights Commission decide, according to the slides?","It ruled in favor of a baker who objected on religious grounds",["It required government-led prayer","It ruled in favor of a baker who objected on religious grounds","It created the exclusionary rule","It ended segregation"],1,"The slide describes the Court ruling in favor of a Christian baker's religious objection to creating custom wedding cakes."]
+];
+let questions=[], index=0, score=0, streak=0, history=[], answered=false;
+const $=id=>document.getElementById(id);
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function start(){
+ let pool=bank.filter(q=>($('section').value==='all'||q[0]===$('section').value)&&($('mode').value==='mixed'||($('mode').value==='tf'?(q[3].length===2):(q[3].length>2))));
+ pool=shuffle([...pool]);const n=$('count').value;questions=pool.slice(0,n==='all'?pool.length:Number(n));
+ if(!questions.length){alert('No questions found for that combination.');return}
+ index=0;score=0;streak=0;history=[];$('setup').classList.add('hidden');$('result').classList.add('hidden');$('quiz').classList.remove('hidden');render();
+}
+function render(){
+ answered=false;const q=questions[index];$('counter').textContent=`Question ${index+1} of ${questions.length}`;$('topic').textContent=q[0]==='terms'?'Vocabulary & Cases':`Section ${q[0]}`;$('points').textContent=`${score} points`;$('streak').textContent=`${streak} streak`;$('bar').style.width=`${index/questions.length*100}%`;$('question').textContent=q[1];$('feedback').textContent='Choose the best answer.';$('answers').innerHTML='';$('next').disabled=true;$('next').textContent=index===questions.length-1?'See results →':'Next question →';
+ let opts=q[3].map((v,i)=>({v,i}));if(opts.length>2)opts=shuffle(opts);
+ opts.forEach(o=>{const b=document.createElement('button');b.className='answer';b.textContent=o.v;b.onclick=()=>choose(o.i,b);$('answers').appendChild(b)});
+}
+function choose(choice,button){
+ if(answered)return;answered=true;const q=questions[index],correct=choice===q[4];if(correct){score+=10;streak++;$('feedback').innerHTML=`<strong>Correct! +10 points</strong><br>${q[5]}`}else{streak=0;$('feedback').innerHTML=`<strong>Not quite.</strong> Correct answer: <strong>${q[2]}</strong><br>${q[5]}`}
+ [...$('answers').children].forEach(b=>{b.disabled=true;if(b.textContent===q[3][q[4]])b.classList.add('correct');else if(b===button)b.classList.add('wrong')});
+ $('points').textContent=`${score} points`;$('streak').textContent=`${streak} streak`;$('next').disabled=false;history.push({q,choice,correct});
+}
+function finish(){
+ $('quiz').classList.add('hidden');$('result').classList.remove('hidden');const pct=Math.round(score/(questions.length*10)*100);$('score').textContent=pct+'%';$('resultTitle').textContent=pct>=90?'Excellent work!':pct>=70?'Good progress!':pct>=50?'Keep building your knowledge!':'Time for another practice round!';
+ $('resultText').textContent=`You got ${history.filter(x=>x.correct).length} out of ${questions.length} correct and earned ${score} points. ${pct>=80?'You are getting the hang of Chapter 15.':'Review the explanations below, then try again with shuffled questions.'}`;
+ $('review').classList.add('hidden');$('review').innerHTML='<h3>Answer review</h3>'+history.map((h,i)=>`<details><summary>${i+1}. ${h.q[1]} — ${h.correct?'Correct':'Review this'}</summary><p>Your answer: ${h.q[3][h.choice]}<br>Correct answer: ${h.q[2]}<br>${h.q[5]}</p></details>`).join('');
+}
+$('start').onclick=start;$('next').onclick=()=>{if(index<questions.length-1){index++;render()}else finish()};$('quit').onclick=finish;$('again').onclick=()=>{$('result').classList.add('hidden');$('setup').classList.remove('hidden')};$('reviewBtn').onclick=()=>{$('review').classList.toggle('hidden')};
+</script>
+</body>
+</html>
